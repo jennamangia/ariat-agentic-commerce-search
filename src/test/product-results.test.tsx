@@ -41,21 +41,12 @@ describe("Ariat evidence and real Boot Barn results", () => {
     expect(screen.getByText("Ann Taylor")).toBeInTheDocument();
     expect(screen.queryByText("Boot Barn")).toBeNull();
   });
-  it("preserves calculator defaults and reset behavior", () => {
-    const { container } = render(<Business />);
-    const result = container.querySelector("[data-revenue-result]")!;
-    expect(result).toHaveTextContent("+$7.2M");
-    fireEvent.change(
-      screen.getByRole("slider", {
-        name: "Expected search revenue per visitor (RPV) uplift slider",
-      }),
-      { target: { value: "20" } },
-    );
-    expect(result).toHaveTextContent("+$12.0M");
-    fireEvent.click(screen.getByRole("button", { name: "Reset to defaults" }));
-    expect(result).toHaveTextContent("+$7.2M");
-    expect(
-      screen.getByText("Illustrative financial assumptions — pending Ariat-specific validation."),
-    ).toBeInTheDocument();
+  it("shows customer success metrics without the modeled opportunity", () => {
+    render(<Business />);
+    for (const metric of ariat.outcomes) {
+      expect(screen.getByText(metric.label)).toBeInTheDocument();
+    }
+    expect(screen.queryByText("Modeled Ariat Opportunity")).toBeNull();
+    expect(screen.queryByRole("slider")).toBeNull();
   });
 });
