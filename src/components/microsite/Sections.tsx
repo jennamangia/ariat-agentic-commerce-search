@@ -2,10 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { account } from "@/config/accounts";
 
 import { Button } from "@/components/ui/button";
-import { RotateCcw, Search, Sparkles, X, ZoomIn } from "lucide-react";
+import { Search, Sparkles, X, ZoomIn } from "lucide-react";
 import astro from "@/assets/characters/astro-trim.png";
 import einstein from "@/assets/characters/einstein.png";
-import { searchRevenueModel, revenueLimits, modeledScenarios } from "@/lib/revenue-model";
 
 const a = account;
 
@@ -448,72 +447,7 @@ export function Reimagined({
   );
 }
 
-const usd = (n: number) =>
-  n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const millions = (n: number) => `+$${(n / 1_000_000).toFixed(1)}M`;
-
-function ModelSlider({
-  label,
-  note,
-  value,
-  limits,
-  step,
-  onChange,
-  money,
-}: {
-  label: string;
-  note: string;
-  value: number;
-  limits: { min: number; max: number };
-  step: number;
-  onChange: (n: number) => void;
-  money?: boolean;
-}) {
-  return (
-    <div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-        <label htmlFor={label} className="min-w-0 text-sm font-semibold">
-          {label}
-        </label>
-        <span className="shrink-0 font-display text-lg font-semibold text-primary">
-          {money ? usd(value) : `${value}%`}
-        </span>
-      </div>
-      {money && (
-        <input
-          aria-label="Annual ecommerce revenue"
-          type="text"
-          inputMode="numeric"
-          value={usd(value)}
-          onChange={(e) => {
-            const n = Number(e.target.value.replace(/[^0-9]/g, ""));
-            if (Number.isFinite(n)) onChange(Math.min(limits.max, n));
-          }}
-          onBlur={() => onChange(Math.max(limits.min, value))}
-          className="mt-3 w-full rounded-md border bg-background px-3 py-2 font-semibold"
-        />
-      )}
-      <input
-        id={label}
-        aria-label={`${label} slider`}
-        type="range"
-        min={limits.min}
-        max={limits.max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-4 h-2 w-full cursor-pointer accent-primary"
-      />
-      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{note}</p>
-    </div>
-  );
-}
-
 export function Business() {
-  const [revenue, setRevenue] = useState(a.calculator.annualRevenue);
-  const [share, setShare] = useState(a.calculator.searchSharePct);
-  const [uplift, setUplift] = useState(a.calculator.upliftPct);
-  const model = searchRevenueModel(revenue, share, uplift);
   return (
     <section id="outcomes" className="py-24">
       <div className="mx-auto max-w-7xl px-6">
@@ -536,109 +470,6 @@ export function Business() {
         <p className="mt-5 max-w-4xl text-xs leading-relaxed text-muted-foreground">
           Source: Customer Success Metrics — outcomes reported by Agentic Commerce Search customers.
           Individual results vary and are not a guarantee of performance.
-        </p>
-        <div className="reveal mt-20 border-t pt-14">
-          <Eyebrow>Modeled Ariat Opportunity</Eyebrow>
-          <h2 className="text-4xl font-semibold md:text-5xl">What Could This Mean for {a.name}?</h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Explore how improvements in search performance could translate into incremental
-            ecommerce revenue.
-          </p>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Illustrative financial assumptions — pending Ariat-specific validation.
-          </p>
-        </div>
-        <div className="reveal mt-10 grid gap-10 lg:grid-cols-2">
-          <div className="space-y-7">
-            <ModelSlider
-              label="Annual ecommerce revenue"
-              note="Estimate — illustrative starting point. Replace with Ariat actuals."
-              value={revenue}
-              limits={revenueLimits.annualRevenue}
-              step={10_000_000}
-              onChange={setRevenue}
-              money
-            />
-            <ModelSlider
-              label="Share of ecommerce revenue attributable to site search"
-              note="Estimate — adjustable, 12% by default. Revenue from sessions involving site search."
-              value={share}
-              limits={revenueLimits.searchSharePct}
-              step={1}
-              onChange={setShare}
-            />
-            <ModelSlider
-              label="Expected search revenue per visitor (RPV) uplift"
-              note="Estimate — adjustable uplift assumption. RPV measures revenue generated per visitor. Improvements can reflect conversion, average order value, or both."
-              value={uplift}
-              limits={revenueLimits.upliftPct}
-              step={1}
-              onChange={setUplift}
-            />
-            <Button
-              variant="outline"
-              onClick={() => {
-                setRevenue(a.calculator.annualRevenue);
-                setShare(a.calculator.searchSharePct);
-                setUplift(a.calculator.upliftPct);
-              }}
-            >
-              <RotateCcw />
-              Reset to defaults
-            </Button>
-          </div>
-          <div className="flex flex-col justify-center rounded-lg bg-close p-6 text-navy-foreground md:p-10">
-            <p className="eyebrow text-sky">Modeled incremental annual revenue</p>
-            <p
-              data-revenue-result
-              aria-live="polite"
-              className="mt-5 font-display text-5xl font-semibold tabular-nums md:text-6xl"
-            >
-              {millions(model.incrementalRevenue)}
-            </p>
-            <p className="mt-2 text-xl">Potential Annual Incremental Revenue</p>
-            <dl className="mt-8 space-y-4 border-t border-navy-muted/30 pt-6 text-sm">
-              <div className="flex flex-wrap justify-between gap-2">
-                <dt>Annual ecommerce revenue</dt>
-                <dd>{usd(revenue)}</dd>
-              </div>
-              <div className="flex flex-wrap justify-between gap-2">
-                <dt>Search revenue share</dt>
-                <dd>{share}%</dd>
-              </div>
-              <div className="flex flex-wrap justify-between gap-2">
-                <dt>Search-attributed revenue</dt>
-                <dd>{usd(model.searchRevenue)}</dd>
-              </div>
-              <div className="flex flex-wrap justify-between gap-2">
-                <dt>Expected RPV uplift</dt>
-                <dd>{uplift}%</dd>
-              </div>
-              <div className="flex flex-wrap justify-between gap-2 border-t border-navy-muted/30 pt-4 font-semibold">
-                <dt>Incremental annual revenue</dt>
-                <dd>{usd(model.incrementalRevenue)}</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-        <div className="reveal mt-8 grid gap-4 md:grid-cols-3">
-          {modeledScenarios.map((s) => (
-            <article key={s.name} className="rounded-lg border bg-secondary p-5">
-              <p className="text-sm font-semibold">
-                {s.name} · {s.upliftPct}% modeled uplift
-              </p>
-              <p className="mt-2 text-2xl font-semibold text-primary">
-                {usd(searchRevenueModel(revenue, share, s.upliftPct).incrementalRevenue)}
-                <span className="ml-1 text-xs text-muted-foreground">/ year</span>
-              </p>
-            </article>
-          ))}
-        </div>
-        <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
-          Model: annual ecommerce revenue × search revenue share × expected RPV uplift. Assumes
-          constant traffic and no material change in search visitor mix. Search share is a proxy for
-          the eligible revenue base. RPV is the single modeled uplift, so conversion and AOV lifts
-          are not added again.
         </p>
       </div>
     </section>
